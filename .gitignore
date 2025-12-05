@@ -5,3 +5,4 @@ build/
 .next/
 .vscode/
 .DS_Store
+.gitignore.save

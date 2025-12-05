@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+  INSTRUCTOR
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum Mode {
+  ONLINE
+  OFFLINE
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  password  String
+  name      String
+  city      String?
+  country   String?
+  credits   Int       @default(10)
+  interests String[]  @default([])
+  role      Role      @default(USER)
+  bookings  Booking[]
+  applications InstructorApplication[]
+  createdAt DateTime  @default(now())
+}
+
+model Instructor {
+  id         String   @id @default(uuid())
+  name       String
+  // link to user account (optional) to reliably enforce ownership
+  userId     String?
+  title      String
+  bio        String
+  avatar     String
+  experience String
+  rating     Float
+  students   String
+  classes    Class[]
+}
+
+model Class {
+  id               String     @id @default(uuid())
+  title            String
+  instructorId     String
+  instructor       Instructor @relation(fields: [instructorId], references: [id])
+  category         String
+  duration         String
+  // Scheduling (optional) — keep optional so existing classes continue to work
+  date             DateTime?
+  startTime        String?
+  durationMinutes  Int?
+  mode             Mode?
+  meetingLinkOrLocation String?
+  spots            Int? @default(20)
+  location         String?
+  rating           Float
+  credits          Int
+  image            String
+  description      String
+  learningOutcomes String[] @default([])
+  requirements     String[] @default([])
+  nextSession      DateTime
+  bookings         Booking[]
+  reviews          Review[]
+  createdAt        DateTime   @default(now())
+}
+
+model Booking {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  classId   String
+  class     Class    @relation(fields: [classId], references: [id])
+  status    String   @default("confirmed")
+  createdAt DateTime @default(now())
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  classId   String
+  class     Class    @relation(fields: [classId], references: [id])
+  rating    Int
+  comment   String
+  userName  String
+  createdAt DateTime @default(now())
+}
+
+model InstructorApplication {
+  id         String            @id @default(uuid())
+  userId     String
+  user       User              @relation(fields: [userId], references: [id])
+  bio        String
+  experience String
+  samples    String[] @default([])
+  status     ApplicationStatus @default(PENDING)
+  createdAt  DateTime          @default(now())
+}
+
+
